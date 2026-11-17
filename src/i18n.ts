@@ -1,0 +1,67 @@
+import { committees } from './data/committees';
+import { countries } from './data/countries';
+import { useSession } from './store/useSession.ts';
+import type { Lang } from './types';
+
+const es = {
+  // Navegación
+  chooseCommittee: 'Selecciona tu comité',
+  changeCommittee: 'Cambiar comité',
+  noAgenda: 'Sin agenda establecida',
+  speakers: 'Lista de oradores',
+  motions: 'Mociones',
+  mod: 'Mod',
+  unmod: 'Unmod',
+  single: 'Único orador',
+  vote: 'Votar',
+
+  // Temporizador
+  start: 'Iniciar',
+  pause: 'Pausar',
+  reset: 'Reiniciar',
+
+  // Agenda y pasar lista
+  setAgenda: 'Establecer agenda',
+  rollCall: 'Pasar lista',
+  done: 'Listo',
+  presentAndVoting: 'Presente y votante',
+  present: 'Presente',
+  absent: 'Ausente',
+};
+
+// Tipar "en" con typeof es obliga a que tenga EXACTAMENTE las mismas claves
+const en: typeof es = {
+  chooseCommittee: 'Select your committee',
+  changeCommittee: 'Change committee',
+  noAgenda: 'No agenda set',
+  speakers: 'Speakers list',
+  motions: 'Motions',
+  mod: 'Mod',
+  unmod: 'Unmod',
+  single: 'Single speaker',
+  vote: 'Vote',
+
+  start: 'Start',
+  pause: 'Pause',
+  reset: 'Reset',
+
+  setAgenda: 'Set agenda',
+  rollCall: 'Roll call',
+  done: 'Done',
+  presentAndVoting: 'Present and voting',
+  present: 'Present',
+  absent: 'Absent',
+};
+
+export const ui: Record<Lang, typeof es> = { es, en };
+
+// Hook: devuelve textos, idioma y helper de países del comité activo
+export function useT() {
+  const committeeId = useSession((s) => s.committeeId);
+  const lang: Lang = committees.find((c) => c.id === committeeId)?.lang ?? 'es';
+
+  // Nombre de un país en el idioma del comité: countryName('us')
+  const countryName = (id: string) => countries[id].name[lang];
+
+  return { t: ui[lang], lang, countryName };
+}

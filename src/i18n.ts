@@ -67,10 +67,12 @@ export const ui: Record<Lang, typeof es> = { es, en };
 // Hook: devuelve textos, idioma y helper de países del comité activo
 export function useT() {
   const committeeId = useSession((s) => s.committeeId);
-  const lang: Lang = committees.find((c) => c.id === committeeId)?.lang ?? 'es';
+  const committee = committees.find((c) => c.id === committeeId);
+  const lang: Lang = committee?.lang ?? 'es';
 
-  // Nombre de un país en el idioma del comité: countryName('us')
-  const countryName = (id: string) => countries[id].name[lang];
+  // Primero busca un nombre específico del comité; si no hay, usa el del catálogo
+  const countryName = (id: string) =>
+    committee?.names?.[id]?.[lang] ?? countries[id]?.name[lang] ?? id;
 
   return { t: ui[lang], lang, countryName };
 }

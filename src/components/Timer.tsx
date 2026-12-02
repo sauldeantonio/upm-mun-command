@@ -7,29 +7,18 @@ function format(ms: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-type Props = {
-  timer: TimerApi;
-  big?: boolean; // para el contador grande de Mod
-};
-
-export default function Timer({ timer, big = false }: Props) {
-  const { remainingMs, durationMs, isRunning, toggle, reset } = timer;
-
+export default function Timer({ timer, big = false }: { timer: TimerApi; big?: boolean }) {
+  const { remainingMs, durationMs } = timer;
   return (
-    <div style={{ textAlign: 'center' }}>
+    <div className="timer-box">
       <div
         style={{
-          fontSize: big ? '4rem' : '3rem',
+          fontSize: big ? '4rem' : '3.5rem',
           fontVariantNumeric: 'tabular-nums',
           color: remainingMs === 0 ? '#c0392b' : 'inherit',
         }}
       >
         {format(remainingMs)} / {format(durationMs)}
-      </div>
-
-      <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 12 }}>
-        <button onClick={toggle}>{isRunning ? 'Pausar' : 'Iniciar'}</button>
-        <button onClick={reset}>Reiniciar</button>
       </div>
     </div>
   );

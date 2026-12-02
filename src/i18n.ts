@@ -31,7 +31,26 @@ const es = {
   attendingLabel: 'Delegaciones presentes',
   qualifiedLabel: 'Mayoría cualificada (2/3)',
   simpleLabel: 'Mayoría simple',
-};
+
+  //Lista de oradores
+  currentSpeaker: 'Orador actual',
+  nextSpeaker: 'Siguiente orador',
+  upcomingSpeakers: 'Próximos oradores',
+  addSpeakers: 'Agregar oradores',
+  addSpeaker: 'Añadir orador',
+  search: 'Buscar',
+  yieldTime: 'Ceder tiempo',
+  yieldTo: 'Ceder el tiempo a',
+  settings: 'Ajustes',
+  timePerSpeaker: 'Tiempo por orador',
+  minutes: 'Minutos',
+  seconds: 'Segundos',
+  save: 'Guardar',
+  remove: 'Quitar',
+  moveUp: 'Subir',
+  moveDown: 'Bajar',
+  noPresent: 'No hay delegaciones presentes. Haz roll call.',
+  };
 
 // Tipar "en" con typeof es obliga a que tenga EXACTAMENTE las mismas claves
 const en: typeof es = {
@@ -60,6 +79,24 @@ const en: typeof es = {
   attendingLabel: 'Delegations present',
   qualifiedLabel: 'Qualified majority (2/3)',
   simpleLabel: 'Simple majority',
+
+  currentSpeaker: 'Current speaker',
+  nextSpeaker: 'Next speaker',
+  upcomingSpeakers: 'Upcoming speakers',
+  addSpeakers: 'Add speakers',
+  addSpeaker: 'Add speaker',
+  search: 'Search',
+  yieldTime: 'Yield time',
+  yieldTo: 'Yield time to',
+  settings: 'Settings',
+  timePerSpeaker: 'Time per speaker',
+  minutes: 'Minutes',
+  seconds: 'Seconds',
+  save: 'Save',
+  remove: 'Remove',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  noPresent: 'No delegations present. Take roll call first.',
 };
 
 export const ui: Record<Lang, typeof es> = { es, en };

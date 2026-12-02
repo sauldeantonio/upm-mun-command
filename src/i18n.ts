@@ -8,6 +8,7 @@ const es = {
   chooseCommittee: 'Selecciona tu comité',
   changeCommittee: 'Cambiar comité',
   noAgenda: 'Sin agenda establecida',
+  selectTopic: 'Selecciona el tema',
   speakers: 'Lista de oradores',
   motions: 'Mociones',
   mod: 'Mod',
@@ -27,6 +28,9 @@ const es = {
   presentAndVoting: 'Presente y votante',
   present: 'Presente',
   absent: 'Ausente',
+  attendingLabel: 'Delegaciones presentes',
+  qualifiedLabel: 'Mayoría cualificada (2/3)',
+  simpleLabel: 'Mayoría simple',
 };
 
 // Tipar "en" con typeof es obliga a que tenga EXACTAMENTE las mismas claves
@@ -34,6 +38,7 @@ const en: typeof es = {
   chooseCommittee: 'Select your committee',
   changeCommittee: 'Change committee',
   noAgenda: 'No agenda set',
+  selectTopic: 'Select topic',
   speakers: 'Speakers list',
   motions: 'Motions',
   mod: 'Mod',
@@ -51,6 +56,10 @@ const en: typeof es = {
   presentAndVoting: 'Present and voting',
   present: 'Present',
   absent: 'Absent',
+
+  attendingLabel: 'Delegations present',
+  qualifiedLabel: 'Qualified majority (2/3)',
+  simpleLabel: 'Simple majority',
 };
 
 export const ui: Record<Lang, typeof es> = { es, en };

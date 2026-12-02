@@ -1,7 +1,13 @@
+import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import { committees } from './data/committees';
 import { useSession } from './store/useSession';
 import { useT } from './i18n';
+import AgendaModal from './components/AgendaModal';
+import RollCallModal from './components/RollCallModal';
 import type { View } from './types';
+import QuorumBadges from './components/QuorumBadges';
+
 
 const tabIds: View[] = ['speakers', 'motions', 'mod', 'unmod', 'single', 'vote'];
 
@@ -12,13 +18,7 @@ function CommitteeMenu() {
   return (
     <div style={{ padding: 40, maxWidth: 900, margin: '0 auto' }}>
       <h1 style={{ textAlign: 'center' }}>{t.chooseCommittee}</h1>
-      <div
-        style={{
-          display: 'grid',
-          gap: 16,
-          gridTemplateColumns: 'repeat(3, 1fr)',
-        }}
-      >
+      <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(3, 1fr)' }}>
         {committees.map((c) => (
           <button
             key={c.id}
@@ -47,23 +47,49 @@ function CommitteeScreen({ committeeId }: { committeeId: string }) {
   const { view, setView, leaveCommittee, topic } = useSession();
   const { t } = useT();
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [modal, setModal] = useState<'agenda' | 'rollcall' | null>(null);
+
   if (!committee) return null;
 
+  const openModal = (m: 'agenda' | 'rollcall') => {
+    setModal(m);
+    setMenuOpen(false);
+  };
+
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header
-        style={{
-          padding: 16,
-          background: committee.color,
-          color: 'white',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        '--accent': committee.color,
+      } as CSSProperties}
+    >
+      <header style={{ background: committee.color, color: 'white' }}>
+        <div style={{ padding: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <strong>{committee.name}</strong>
-        <span>{topic ?? t.noAgenda}</span>
-        <button onClick={leaveCommittee}>{t.changeCommittee}</button>
+        <button className="btn btn-text" onClick={() => setMenuOpen(!menuOpen)}>
+          {topic ?? t.noAgenda} {menuOpen ? '▲' : '▼'}
+        </button>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
+          <button className="btn btn-light" onClick={leaveCommittee}>
+            {t.changeCommittee}
+          </button>
+          <QuorumBadges committee={committee} />
+        </div>
+      </div>
+
+        {menuOpen && (
+          <div style={{ padding: '0 16px 16px', display: 'flex', gap: 12 }}>
+            <button className="btn btn-light" onClick={() => openModal('agenda')}>
+              {t.setAgenda}
+            </button>
+            <button className="btn btn-light" onClick={() => openModal('rollcall')}>
+              {t.rollCall}
+            </button>
+          </div>
+        )}
       </header>
 
       <main style={{ flex: 1, padding: 24 }}>
@@ -71,14 +97,7 @@ function CommitteeScreen({ committeeId }: { committeeId: string }) {
         <p>{committee.delegations.length} delegations</p>
       </main>
 
-      <nav
-        style={{
-          display: 'flex',
-          justifyContent: 'space-around',
-          padding: 12,
-          borderTop: '1px solid #ddd',
-        }}
-      >
+      <nav style={{ display: 'flex', justifyContent: 'space-around', padding: 12, borderTop: '1px solid #ddd' }}>
         {tabIds.map((id) => (
           <button
             key={id}
@@ -95,6 +114,9 @@ function CommitteeScreen({ committeeId }: { committeeId: string }) {
           </button>
         ))}
       </nav>
+
+      {modal === 'agenda' && <AgendaModal committee={committee} onClose={() => setModal(null)} />}
+      {modal === 'rollcall' && <RollCallModal committee={committee} onClose={() => setModal(null)} />}
     </div>
   );
 }

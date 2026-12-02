@@ -58,7 +58,16 @@ export function useTimer(initialSeconds: number) {
     endTimeRef.current += extra; // si está corriendo, mueve también el final
   }, []);
 
-  return { durationMs, remainingMs, isRunning, start, pause, toggle, reset, setDuration, extend };
+  // Reinicia al tiempo completo y mantiene el contador en marcha
+  const restart = useCallback(() => {
+    endTimeRef.current = Date.now() + durationMs;
+    setRemainingMs(durationMs);
+    setIsRunning(true);
+  }, [durationMs]);
+
+  return { durationMs, remainingMs, isRunning, start, pause, toggle, restart, reset, setDuration, extend };
 }
 
+
 export type TimerApi = ReturnType<typeof useTimer>;
+

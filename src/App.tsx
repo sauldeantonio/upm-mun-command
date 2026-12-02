@@ -7,6 +7,7 @@ import AgendaModal from './components/AgendaModal';
 import RollCallModal from './components/RollCallModal';
 import type { View } from './types';
 import QuorumBadges from './components/QuorumBadges';
+import SpeakersPage from './pages/SpeakersPage';
 
 
 const tabIds: View[] = ['speakers', 'motions', 'mod', 'unmod', 'single', 'vote'];
@@ -92,9 +93,12 @@ function CommitteeScreen({ committeeId }: { committeeId: string }) {
         )}
       </header>
 
-      <main style={{ flex: 1, padding: 24 }}>
-        <h2>{t[view]}</h2>
-        <p>{committee.delegations.length} delegations</p>
+      <main style={{ flex: 1, padding: 24, background: '#f4f5f7'}}>
+        {view === 'speakers' ? (
+          <SpeakersPage committee={committee} />
+        ) : (
+          <h2>{t[view]}</h2>
+        )}
       </main>
 
       <nav style={{ display: 'flex', justifyContent: 'space-around', padding: 12, borderTop: '1px solid #ddd' }}>

@@ -13,7 +13,8 @@ export type Committee = {
   lang: Lang;
   color: string;
   topics: [string, string];
-  delegations: string[]; // ids de países
+  delegations: string[];
+  names?: Record<string, Record<Lang, string>>; // nombres específicos del comité (opcional)
 };
 
 export type Attendance = 'PV' | 'P' | 'A';

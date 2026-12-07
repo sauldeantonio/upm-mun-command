@@ -139,3 +139,40 @@ button {
   background: #eef0f2;
   font-size: 1rem;
 }
+
+.btn-danger { background: #e0556b; color: white; }
+.btn-success { background: #3fb35e; color: white; }
+
+.two-col-eq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 800px) {
+  .two-col-eq { grid-template-columns: 1fr; }
+}
+
+.tabs {
+  display: flex;
+  margin: -20px -20px 20px; /* compensa el padding del Modal para ocupar todo el ancho */
+  border-bottom: 1px solid #ddd;
+}
+.tab {
+  flex: 1;
+  padding: 14px 0;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #666;
+  transition: background 0.15s, color 0.15s;
+}
+.tab:hover { background: #f3f4f6; }
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}

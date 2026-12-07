@@ -8,6 +8,7 @@ import RollCallModal from './components/RollCallModal';
 import type { View } from './types';
 import QuorumBadges from './components/QuorumBadges';
 import SpeakersPage from './pages/SpeakersPage';
+import MotionsPage from './pages/MotionsPage';
 
 
 const tabIds: View[] = ['speakers', 'motions', 'mod', 'unmod', 'single', 'vote'];
@@ -67,7 +68,7 @@ function CommitteeScreen({ committeeId }: { committeeId: string }) {
         '--accent': committee.color,
       } as CSSProperties}
     >
-      <header style={{ background: committee.color, color: 'white' }}>
+      <header style={{ background: committee.color, color: 'white', position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ padding: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <strong>{committee.name}</strong>
         <button className="btn btn-text" onClick={() => setMenuOpen(!menuOpen)}>
@@ -93,15 +94,31 @@ function CommitteeScreen({ committeeId }: { committeeId: string }) {
         )}
       </header>
 
-      <main style={{ flex: 1, padding: 24, background: '#f4f5f7'}}>
-        {view === 'speakers' ? (
+      <main style={{ flex: 1, padding: 24, paddingBottom: 80, background: '#f4f5f7' }}>
+        <div style={{ display: view === 'speakers' ? 'block' : 'none' }}>
           <SpeakersPage committee={committee} />
-        ) : (
-          <h2>{t[view]}</h2>
-        )}
-      </main>
+        </div>
+        <div style={{ display: view === 'motions' ? 'block' : 'none' }}>
+          <MotionsPage committee={committee} />
+        </div>
 
-      <nav style={{ display: 'flex', justifyContent: 'space-around', padding: 12, borderTop: '1px solid #ddd' }}>
+        {/* Pantallas aún no hechas */}
+        {view !== 'speakers' && view !== 'motions' && <h2>{t[view]}</h2>}
+      </main>
+      <nav
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 50,
+          display: 'flex',
+          justifyContent: 'space-around',
+          padding: 12,
+          background: 'white',
+          borderTop: '1px solid #ddd',
+        }}
+      >
         {tabIds.map((id) => (
           <button
             key={id}

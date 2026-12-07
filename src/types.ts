@@ -19,3 +19,15 @@ export type Committee = {
 
 export type Attendance = 'PV' | 'P' | 'A';
 export type View = 'speakers' | 'motions' | 'mod' | 'unmod' | 'single' | 'vote';
+
+//Mociones
+export type MotionKind = 'mod' | 'unmod' | 'custom';
+
+export type Motion = {
+  id: string;
+  kind: MotionKind;
+  proposer: string;     // id del país que la propone
+  durationSec: number;  // duración total en segundos
+  topic?: string;       // solo mod y custom
+  speakerSec?: number;  // solo mod: tiempo por orador
+};

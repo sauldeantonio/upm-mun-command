@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Attendance, View } from '../types';
+import type { Attendance, Motion, View } from '../types';
 
 type SessionState = {
   committeeId: string | null;
@@ -9,9 +9,13 @@ type SessionState = {
   view: View;
 
   // Lista de oradores
-  speakerSeconds: number;        // tiempo por orador
-  currentSpeaker: string | null; // id de país
-  queue: string[];               // próximos oradores, en orden
+  speakerSeconds: number;
+  currentSpeaker: string | null;
+  queue: string[];
+
+  // Mociones
+  motions: Motion[];
+  activeMotion: Motion | null; // la última aprobada (la usarán Mod y Unmod)
 
   selectCommittee: (id: string) => void;
   leaveCommittee: () => void;
@@ -25,9 +29,15 @@ type SessionState = {
   removeFromQueue: (countryId: string) => void;
   moveInQueue: (index: number, delta: -1 | 1) => void;
   yieldTo: (countryId: string) => void;
+
+  addMotion: (motion: Omit<Motion, 'id'>) => void;
+  removeMotion: (id: string) => void;
+  approveMotion: (id: string) => void;
+  clearMotions: () => void;
 };
 
 const emptySpeakers = { speakerSeconds: 60, currentSpeaker: null, queue: [] };
+const emptyMotions = { motions: [], activeMotion: null };
 
 export const useSession = create<SessionState>()(
   persist(
@@ -37,11 +47,26 @@ export const useSession = create<SessionState>()(
       attendance: {},
       view: 'speakers',
       ...emptySpeakers,
+      ...emptyMotions,
 
       selectCommittee: (id) =>
-        set({ committeeId: id, topic: null, attendance: {}, view: 'speakers', ...emptySpeakers }),
+        set({
+          committeeId: id,
+          topic: null,
+          attendance: {},
+          view: 'speakers',
+          ...emptySpeakers,
+          ...emptyMotions,
+        }),
       leaveCommittee: () =>
-        set({ committeeId: null, topic: null, attendance: {}, view: 'speakers', ...emptySpeakers }),
+        set({
+          committeeId: null,
+          topic: null,
+          attendance: {},
+          view: 'speakers',
+          ...emptySpeakers,
+          ...emptyMotions,
+        }),
       setTopic: (topic) => set({ topic }),
       setAttendance: (countryId, value) =>
         set((s) => ({ attendance: { ...s.attendance, [countryId]: value } })),
@@ -49,7 +74,6 @@ export const useSession = create<SessionState>()(
 
       setSpeakerSeconds: (seconds) => set({ speakerSeconds: seconds }),
 
-      // Si no habla nadie, el primero pasa a ser el orador actual; si no, va a la cola
       addSpeaker: (countryId) =>
         set((s) => {
           if (s.currentSpeaker === countryId || s.queue.includes(countryId)) return {};
@@ -72,10 +96,27 @@ export const useSession = create<SessionState>()(
           return { queue: q };
         }),
 
-      
-      // Ceder tiempo: el orador actual es sustituido por otra delegación,
-      // que mantiene su sitio en la cola (puede estar dos veces a la vez)
+      // Ceder tiempo: la delegación mantiene su sitio en la cola
       yieldTo: (countryId) => set({ currentSpeaker: countryId }),
+
+      addMotion: (motion) =>
+        set((s) => ({
+          motions: [...s.motions, { ...motion, id: crypto.randomUUID() }],
+        })),
+
+      removeMotion: (id) =>
+        set((s) => ({ motions: s.motions.filter((m) => m.id !== id) })),
+
+      // Al aprobar una moción, el resto se descartan y se salta a su pantalla
+      approveMotion: (id) =>
+        set((s) => {
+          const m = s.motions.find((x) => x.id === id);
+          if (!m) return {};
+          const view: View = m.kind === 'mod' ? 'mod' : m.kind === 'unmod' ? 'unmod' : s.view;
+          return { activeMotion: m, motions: [], view };
+        }),
+
+      clearMotions: () => set({ motions: [] }),
     }),
     { name: 'upm-mun-session' }
   )

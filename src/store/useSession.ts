@@ -15,7 +15,12 @@ type SessionState = {
 
   // Mociones
   motions: Motion[];
-  activeMotion: Motion | null; // la última aprobada (la usarán Mod y Unmod)
+  activeMotion: Motion | null;
+
+  // Caucus moderado (lista de oradores propia)
+  modSpeakerSeconds: number;
+  modCurrent: string | null;
+  modQueue: string[];
 
   selectCommittee: (id: string) => void;
   leaveCommittee: () => void;
@@ -29,15 +34,25 @@ type SessionState = {
   removeFromQueue: (countryId: string) => void;
   moveInQueue: (index: number, delta: -1 | 1) => void;
   yieldTo: (countryId: string) => void;
+  reorderQueue: (from: number, to: number) => void;
+  reorderModQueue: (from: number, to: number) => void;
 
   addMotion: (motion: Omit<Motion, 'id'>) => void;
   removeMotion: (id: string) => void;
   approveMotion: (id: string) => void;
   clearMotions: () => void;
+
+  setModSpeakerSeconds: (seconds: number) => void;
+  addModSpeaker: (countryId: string) => void;
+  nextModSpeaker: () => void;
+  removeFromModQueue: (countryId: string) => void;
+  moveInModQueue: (index: number, delta: -1 | 1) => void;
+  yieldToMod: (countryId: string) => void;
 };
 
 const emptySpeakers = { speakerSeconds: 60, currentSpeaker: null, queue: [] };
 const emptyMotions = { motions: [], activeMotion: null };
+const emptyMod = { modSpeakerSeconds: 60, modCurrent: null, modQueue: [] };
 
 export const useSession = create<SessionState>()(
   persist(
@@ -48,6 +63,7 @@ export const useSession = create<SessionState>()(
       view: 'speakers',
       ...emptySpeakers,
       ...emptyMotions,
+      ...emptyMod,
 
       selectCommittee: (id) =>
         set({
@@ -57,6 +73,7 @@ export const useSession = create<SessionState>()(
           view: 'speakers',
           ...emptySpeakers,
           ...emptyMotions,
+          ...emptyMod,
         }),
       leaveCommittee: () =>
         set({
@@ -66,12 +83,14 @@ export const useSession = create<SessionState>()(
           view: 'speakers',
           ...emptySpeakers,
           ...emptyMotions,
+          ...emptyMod,
         }),
       setTopic: (topic) => set({ topic }),
       setAttendance: (countryId, value) =>
         set((s) => ({ attendance: { ...s.attendance, [countryId]: value } })),
       setView: (view) => set({ view }),
 
+      // ---- Lista de oradores ----
       setSpeakerSeconds: (seconds) => set({ speakerSeconds: seconds }),
 
       addSpeaker: (countryId) =>
@@ -96,9 +115,17 @@ export const useSession = create<SessionState>()(
           return { queue: q };
         }),
 
-      // Ceder tiempo: la delegación mantiene su sitio en la cola
       yieldTo: (countryId) => set({ currentSpeaker: countryId }),
+      reorderQueue: (from, to) =>
+      set((s) => {
+        const q = [...s.queue];
+        const [item] = q.splice(from, 1);
+        q.splice(to, 0, item);
+        return { queue: q };
+      }),
+      
 
+      // ---- Mociones ----
       addMotion: (motion) =>
         set((s) => ({
           motions: [...s.motions, { ...motion, id: crypto.randomUUID() }],
@@ -107,17 +134,61 @@ export const useSession = create<SessionState>()(
       removeMotion: (id) =>
         set((s) => ({ motions: s.motions.filter((m) => m.id !== id) })),
 
-      // Al aprobar una moción, el resto se descartan y se salta a su pantalla
+      // Al aprobar: el resto de mociones decaen y se salta a su pantalla.
+      // Si es moderada, se prepara una lista de oradores nueva con su tiempo por orador.
       approveMotion: (id) =>
         set((s) => {
           const m = s.motions.find((x) => x.id === id);
           if (!m) return {};
           const view: View = m.kind === 'mod' ? 'mod' : m.kind === 'unmod' ? 'unmod' : s.view;
-          return { activeMotion: m, motions: [], view };
+          const mod =
+            m.kind === 'mod'
+              ? {
+                  modSpeakerSeconds: m.speakerSec ?? s.modSpeakerSeconds,
+                  modCurrent: null,
+                  modQueue: [],
+                }
+              : {};
+          return { activeMotion: m, motions: [], view, ...mod };
         }),
 
       clearMotions: () => set({ motions: [] }),
+
+      // ---- Caucus moderado ----
+      setModSpeakerSeconds: (seconds) => set({ modSpeakerSeconds: seconds }),
+
+      addModSpeaker: (countryId) =>
+        set((s) => {
+          if (s.modCurrent === countryId || s.modQueue.includes(countryId)) return {};
+          if (s.modCurrent === null) return { modCurrent: countryId };
+          return { modQueue: [...s.modQueue, countryId] };
+        }),
+
+      nextModSpeaker: () =>
+        set((s) => ({ modCurrent: s.modQueue[0] ?? null, modQueue: s.modQueue.slice(1) })),
+
+      removeFromModQueue: (countryId) =>
+        set((s) => ({ modQueue: s.modQueue.filter((id) => id !== countryId) })),
+
+      moveInModQueue: (index, delta) =>
+        set((s) => {
+          const target = index + delta;
+          if (target < 0 || target >= s.modQueue.length) return {};
+          const q = [...s.modQueue];
+          [q[index], q[target]] = [q[target], q[index]];
+          return { modQueue: q };
+        }),
+
+      yieldToMod: (countryId) => set({ modCurrent: countryId }),
+      reorderModQueue: (from, to) =>
+        set((s) => {
+          const q = [...s.modQueue];
+          const [item] = q.splice(from, 1);
+          q.splice(to, 0, item);
+          return { modQueue: q };
+        }),
     }),
+    
     { name: 'upm-mun-session' }
   )
 );

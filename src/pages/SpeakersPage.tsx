@@ -10,6 +10,7 @@ import TimeSettingsModal from '../components/TimeSettingsModal';
 import YieldModal from '../components/YieldModal';
 import Flag from '../components/Flag';
 import type { Committee } from '../types';
+import SortableQueue from '../components/SortableQueue';
 
 // Quita tildes y mayúsculas para que "belgica" encuentre "Bélgica"
 const norm = (s: string) =>
@@ -19,7 +20,7 @@ export default function SpeakersPage({ committee }: { committee: Committee }) {
   const {
     speakerSeconds, setSpeakerSeconds,
     currentSpeaker, queue,
-    addSpeaker, nextSpeaker, removeFromQueue, moveInQueue,
+    addSpeaker, nextSpeaker, removeFromQueue, reorderQueue, yieldTo
   } = useSession();
   const { t, countryName } = useT();
   const present = getPresent(committee);
@@ -70,16 +71,7 @@ export default function SpeakersPage({ committee }: { committee: Committee }) {
         </div>
 
         <h3>{t.upcomingSpeakers}</h3>
-        {queue.map((id, i) => (
-          <div className="row" key={id}>
-            <span style={{ width: 24, color: '#888' }}>{i + 1}</span>
-            <Flag code={flagOf(id)} />
-            <span style={{ flex: 1 }}>{countryName(id)}</span>
-            <button className="btn btn-gray btn-icon" title={t.moveUp} disabled={i === 0} onClick={() => moveInQueue(i, -1)}>↑</button>
-            <button className="btn btn-gray btn-icon" title={t.moveDown} disabled={i === queue.length - 1} onClick={() => moveInQueue(i, 1)}>↓</button>
-            <button className="btn btn-dark btn-icon" title={t.remove} onClick={() => removeFromQueue(id)}>✕</button>
-          </div>
-        ))}
+        <SortableQueue queue={queue} onReorder={reorderQueue} onRemove={removeFromQueue} />
       </section>
 
       {/* Columna derecha: añadir orador */}
@@ -118,7 +110,14 @@ export default function SpeakersPage({ committee }: { committee: Committee }) {
           onClose={() => setModal(null)}
         />
       )}
-      {modal === 'yield' && <YieldModal committee={committee} onClose={() => setModal(null)} />}
+      {modal === 'yield' && (
+        <YieldModal
+          committee={committee}
+          current={currentSpeaker}
+          onPick={yieldTo}
+          onClose={() => setModal(null)}
+        />
+      )}
     </div>
   );
 }

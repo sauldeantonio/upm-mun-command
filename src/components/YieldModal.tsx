@@ -1,25 +1,30 @@
 import Modal from './Modal';
 import Flag from './Flag';
 import { getPresent } from '../hooks/getPresent';
-import { useSession } from '../store/useSession';
 import { useT } from '../i18n';
 import type { Committee } from '../types';
 
-export default function YieldModal({ committee, onClose }: { committee: Committee; onClose: () => void }) {
+type Props = {
+  committee: Committee;
+  current: string | null;          // orador actual (no se le puede ceder a sí mismo)
+  onPick: (countryId: string) => void;
+  onClose: () => void;
+};
+
+export default function YieldModal({ committee, current, onPick, onClose }: Props) {
   const present = getPresent(committee);
-  const { currentSpeaker, yieldTo } = useSession();
   const { t, countryName } = useT();
 
   return (
     <Modal title={t.yieldTo} onClose={onClose}>
       {present
-        .filter((c) => c.id !== currentSpeaker)
+        .filter((c) => c.id !== current)
         .map((c) => (
           <button
             key={c.id}
             className="list-item"
             onClick={() => {
-              yieldTo(c.id);
+              onPick(c.id);
               onClose();
             }}
           >

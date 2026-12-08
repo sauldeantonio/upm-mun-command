@@ -9,6 +9,7 @@ import type { View } from './types';
 import QuorumBadges from './components/QuorumBadges';
 import SpeakersPage from './pages/SpeakersPage';
 import MotionsPage from './pages/MotionsPage';
+import ModPage from './pages/ModPage';
 
 
 const tabIds: View[] = ['speakers', 'motions', 'mod', 'unmod', 'single', 'vote'];
@@ -101,9 +102,12 @@ function CommitteeScreen({ committeeId }: { committeeId: string }) {
         <div style={{ display: view === 'motions' ? 'block' : 'none' }}>
           <MotionsPage committee={committee} />
         </div>
+        <div style={{ display: view === 'mod' ? 'block' : 'none' }}>
+          <ModPage committee={committee} />
+        </div>
 
         {/* Pantallas aún no hechas */}
-        {view !== 'speakers' && view !== 'motions' && <h2>{t[view]}</h2>}
+        {!['speakers', 'motions', 'mod'].includes(view) && <h2>{t[view]}</h2>}
       </main>
       <nav
         style={{

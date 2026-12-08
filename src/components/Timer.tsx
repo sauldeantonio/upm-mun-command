@@ -7,13 +7,13 @@ function format(ms: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-export default function Timer({ timer, big = false }: { timer: TimerApi; big?: boolean }) {
+export default function Timer({ timer, size = 3.5 }: { timer: TimerApi; size?: number }) {
   const { remainingMs, durationMs } = timer;
   return (
     <div className="timer-box">
       <div
         style={{
-          fontSize: big ? '4rem' : '3.5rem',
+          fontSize: `${size}rem`,
           fontVariantNumeric: 'tabular-nums',
           color: remainingMs === 0 ? '#c0392b' : 'inherit',
         }}

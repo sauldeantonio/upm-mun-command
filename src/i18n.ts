@@ -50,6 +50,7 @@ const es = {
   moveUp: 'Subir',
   moveDown: 'Bajar',
   noPresent: 'No hay delegaciones presentes. Haz roll call.',
+  dragToReorder: 'Mantén pulsado y arrastra para reordenar',
   
   //motion
   mostDisruptive: 'Moción más disruptiva',
@@ -75,6 +76,9 @@ const es = {
   tabUnmod: 'Unmod',
   tabCustom: 'Personalizar',
   duration: 'Duración',
+
+  //Moderado
+  extendTime:'Extender tiempo'
   };
 
 // Tipar "en" con typeof es obliga a que tenga EXACTAMENTE las mismas claves
@@ -122,6 +126,7 @@ const en: typeof es = {
   moveUp: 'Move up',
   moveDown: 'Move down',
   noPresent: 'No delegations present. Take roll call first.',
+  dragToReorder: 'Hold and drag to reorder',
 
   mostDisruptive: 'Most disruptive motion',
   moreMotions: 'More motions',
@@ -146,6 +151,9 @@ const en: typeof es = {
   tabUnmod: 'Unmod',
   tabCustom: 'Custom',
   duration: 'Duration',
+
+  
+  extendTime:'Extend time'
 };
 
 export const ui: Record<Lang, typeof es> = { es, en };

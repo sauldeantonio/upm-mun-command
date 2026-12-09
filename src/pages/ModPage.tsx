@@ -8,6 +8,7 @@ import { getPresent } from '../hooks/getPresent';
 import Timer from '../components/Timer';
 import TimerControls from '../components/TimerControls';
 import TimeSettingsModal from '../components/TimeSettingsModal';
+import ModSettingsModal from '../components/ModSettingsModal';
 import SortableQueue from '../components/SortableQueue';
 import Flag from '../components/Flag';
 import type { Committee } from '../types';
@@ -18,7 +19,7 @@ const norm = (s: string) =>
 export default function ModPage({ committee }: { committee: Committee }) {
   const {
     activeMotion,
-    modSpeakerSeconds, setModSpeakerSeconds,
+    modTopic, modTotalSeconds, modSpeakerSeconds, setModSettings,
     modCurrent, modQueue,
     addModSpeaker, nextModSpeaker, removeFromModQueue, reorderModQueue,
   } = useSession();
@@ -28,8 +29,8 @@ export default function ModPage({ committee }: { committee: Committee }) {
   // Solo hay "moción de mod en curso" si la aprobada es de ese tipo
   const mod = activeMotion?.kind === 'mod' ? activeMotion : null;
 
-  const total = useTimer(mod?.durationSec ?? 600);
-  const speaker = useTimer(mod?.speakerSec ?? modSpeakerSeconds);
+  const total = useTimer(modTotalSeconds);
+  const speaker = useTimer(modSpeakerSeconds);
   const { setDuration: setTotalDuration } = total;
   const { setDuration: setSpeakerDuration } = speaker;
 
@@ -41,7 +42,7 @@ export default function ModPage({ committee }: { committee: Committee }) {
     if (!mod) return;
     setTotalDuration(mod.durationSec);
     setSpeakerDuration(mod.speakerSec ?? 60);
-    // Solo debe ejecutarse al cambiar de moción, no al cambiar el tiempo por orador a mano
+    // Solo debe ejecutarse al cambiar de moción, no al editar los ajustes a mano
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mod?.id]);
 
@@ -78,6 +79,14 @@ export default function ModPage({ committee }: { committee: Committee }) {
     else speaker.reset();
   };
 
+  // Guardar ajustes: solo se tocan los contadores cuyo valor ha cambiado,
+  // para que editar solo el tema no interrumpa un caucus en marcha
+  const handleSaveSettings = (v: { topic: string; totalSeconds: number; speakerSeconds: number }) => {
+    setModSettings(v);
+    total.setDuration(v.totalSeconds);
+    speaker.setDuration(v.speakerSeconds);
+  };
+
   const taken = new Set([modCurrent, ...modQueue]);
   const candidates = present.filter((c) => norm(countryName(c.id)).includes(norm(query)));
   const flagOf = (id: string) => countries[id]?.flag ?? id;
@@ -85,7 +94,7 @@ export default function ModPage({ committee }: { committee: Committee }) {
   return (
     <div className="two-col">
       <section className="card">
-        <h2 style={{ marginTop: 0 }}>{mod?.topic ?? t.topicLabel}</h2>
+        <h2 style={{ marginTop: 0 }}>{modTopic || t.topicLabel}</h2>
 
         <div style={{ display: 'grid', gap: 12 }}>
           <Timer timer={total} size={2} />
@@ -147,13 +156,13 @@ export default function ModPage({ committee }: { committee: Committee }) {
       </aside>
 
       {modal === 'settings' && (
-        <TimeSettingsModal
-          title={t.timePerSpeaker}
-          initialSeconds={modSpeakerSeconds}
-          onSave={(s) => {
-            setModSpeakerSeconds(s);
-            speaker.setDuration(s);
+        <ModSettingsModal
+          initial={{
+            topic: modTopic,
+            totalSeconds: Math.round(total.durationMs / 1000),
+            speakerSeconds: modSpeakerSeconds,
           }}
+          onSave={handleSaveSettings}
           onClose={() => setModal(null)}
         />
       )}

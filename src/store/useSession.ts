@@ -7,6 +7,8 @@ type SessionState = {
   topic: string | null;
   attendance: Record<string, Attendance>;
   view: View;
+  modTopic: string;
+  modTotalSeconds: number;
 
   // Lista de oradores
   speakerSeconds: number;
@@ -21,6 +23,9 @@ type SessionState = {
   modSpeakerSeconds: number;
   modCurrent: string | null;
   modQueue: string[];
+
+  //Caucus no moderado
+  unmodSeconds: number;
 
   selectCommittee: (id: string) => void;
   leaveCommittee: () => void;
@@ -48,11 +53,21 @@ type SessionState = {
   removeFromModQueue: (countryId: string) => void;
   moveInModQueue: (index: number, delta: -1 | 1) => void;
   yieldToMod: (countryId: string) => void;
+  setModSettings: (s: { topic: string; totalSeconds: number; speakerSeconds: number }) => void;
+
+  setUnmodSeconds: (seconds: number) => void;
 };
 
 const emptySpeakers = { speakerSeconds: 60, currentSpeaker: null, queue: [] };
 const emptyMotions = { motions: [], activeMotion: null };
-const emptyMod = { modSpeakerSeconds: 60, modCurrent: null, modQueue: [] };
+const emptyMod = {
+  modSpeakerSeconds: 60,
+  modCurrent: null,
+  modQueue: [],
+  modTopic: '',
+  modTotalSeconds: 600,
+};
+const emptyUnmod = { unmodSeconds: 600 };
 
 export const useSession = create<SessionState>()(
   persist(
@@ -64,6 +79,7 @@ export const useSession = create<SessionState>()(
       ...emptySpeakers,
       ...emptyMotions,
       ...emptyMod,
+      ...emptyUnmod,
 
       selectCommittee: (id) =>
         set({
@@ -74,6 +90,7 @@ export const useSession = create<SessionState>()(
           ...emptySpeakers,
           ...emptyMotions,
           ...emptyMod,
+          ...emptyUnmod,
         }),
       leaveCommittee: () =>
         set({
@@ -84,6 +101,7 @@ export const useSession = create<SessionState>()(
           ...emptySpeakers,
           ...emptyMotions,
           ...emptyMod,
+          ...emptyUnmod,
         }),
       setTopic: (topic) => set({ topic }),
       setAttendance: (countryId, value) =>
@@ -147,15 +165,22 @@ export const useSession = create<SessionState>()(
                   modSpeakerSeconds: m.speakerSec ?? s.modSpeakerSeconds,
                   modCurrent: null,
                   modQueue: [],
+                  modTopic: m.topic ?? '',
+                  modTotalSeconds: m.durationSec,
                 }
               : {};
-          return { activeMotion: m, motions: [], view, ...mod };
+              const unmod = m.kind === 'unmod' ? { unmodSeconds: m.durationSec } 
+              : {};
+          return { activeMotion: m, motions: [], view, ...mod, ...unmod};
         }),
 
       clearMotions: () => set({ motions: [] }),
 
       // ---- Caucus moderado ----
       setModSpeakerSeconds: (seconds) => set({ modSpeakerSeconds: seconds }),
+      setModSettings: ({ topic, totalSeconds, speakerSeconds }) =>
+        set({ modTopic: topic, modTotalSeconds: totalSeconds, modSpeakerSeconds: speakerSeconds }),
+      setUnmodSeconds: (seconds) => set({ unmodSeconds: seconds }),
 
       addModSpeaker: (countryId) =>
         set((s) => {
@@ -187,6 +212,7 @@ export const useSession = create<SessionState>()(
           q.splice(to, 0, item);
           return { modQueue: q };
         }),
+        
     }),
     
     { name: 'upm-mun-session' }

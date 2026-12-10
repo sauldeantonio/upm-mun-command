@@ -27,6 +27,10 @@ type SessionState = {
   //Caucus no moderado
   unmodSeconds: number;
 
+  //Single speaker
+  singleSeconds: number;
+  singleSpeaker: string | null;
+
   selectCommittee: (id: string) => void;
   leaveCommittee: () => void;
   setTopic: (topic: string) => void;
@@ -56,6 +60,9 @@ type SessionState = {
   setModSettings: (s: { topic: string; totalSeconds: number; speakerSeconds: number }) => void;
 
   setUnmodSeconds: (seconds: number) => void;
+
+  setSingleSeconds: (seconds: number) => void;
+  setSingleSpeaker: (countryId: string | null) => void;
 };
 
 const emptySpeakers = { speakerSeconds: 60, currentSpeaker: null, queue: [] };
@@ -68,6 +75,7 @@ const emptyMod = {
   modTotalSeconds: 600,
 };
 const emptyUnmod = { unmodSeconds: 600 };
+const emptySingle = { singleSeconds: 60, singleSpeaker: null };
 
 export const useSession = create<SessionState>()(
   persist(
@@ -80,6 +88,7 @@ export const useSession = create<SessionState>()(
       ...emptyMotions,
       ...emptyMod,
       ...emptyUnmod,
+      ...emptySingle,
 
       selectCommittee: (id) =>
         set({
@@ -91,6 +100,7 @@ export const useSession = create<SessionState>()(
           ...emptyMotions,
           ...emptyMod,
           ...emptyUnmod,
+          ...emptySingle,
         }),
       leaveCommittee: () =>
         set({
@@ -102,6 +112,7 @@ export const useSession = create<SessionState>()(
           ...emptyMotions,
           ...emptyMod,
           ...emptyUnmod,
+          ...emptySingle,
         }),
       setTopic: (topic) => set({ topic }),
       setAttendance: (countryId, value) =>
@@ -158,7 +169,7 @@ export const useSession = create<SessionState>()(
         set((s) => {
           const m = s.motions.find((x) => x.id === id);
           if (!m) return {};
-          const view: View = m.kind === 'mod' ? 'mod' : m.kind === 'unmod' ? 'unmod' : s.view;
+          const view: View = m.kind === 'mod' ? 'mod' : 'unmod';
           const mod =
             m.kind === 'mod'
               ? {
@@ -169,18 +180,20 @@ export const useSession = create<SessionState>()(
                   modTotalSeconds: m.durationSec,
                 }
               : {};
-              const unmod = m.kind === 'unmod' ? { unmodSeconds: m.durationSec } 
-              : {};
+              const unmod = m.kind !== 'mod' ? { unmodSeconds: m.durationSec } 
+              : {}; 
           return { activeMotion: m, motions: [], view, ...mod, ...unmod};
         }),
 
       clearMotions: () => set({ motions: [] }),
 
-      // ---- Caucus moderado ----
+      // ---- Caucus ----
       setModSpeakerSeconds: (seconds) => set({ modSpeakerSeconds: seconds }),
       setModSettings: ({ topic, totalSeconds, speakerSeconds }) =>
         set({ modTopic: topic, modTotalSeconds: totalSeconds, modSpeakerSeconds: speakerSeconds }),
       setUnmodSeconds: (seconds) => set({ unmodSeconds: seconds }),
+      setSingleSeconds: (seconds) => set({ singleSeconds: seconds }),
+      setSingleSpeaker: (countryId) => set({ singleSpeaker: countryId }),
 
       addModSpeaker: (countryId) =>
         set((s) => {

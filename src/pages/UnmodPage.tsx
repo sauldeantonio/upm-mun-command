@@ -10,8 +10,8 @@ export default function UnmodPage() {
   const { activeMotion, unmodSeconds, setUnmodSeconds } = useSession();
   const { t } = useT();
 
-  // Solo hay "moción no moderada en curso" si la aprobada es de ese tipo
-  const unmod = activeMotion?.kind === 'unmod' ? activeMotion : null;
+  // Engloba No moderado y Custom
+  const unmod = activeMotion && activeMotion.kind !== 'mod' ? activeMotion : null;
 
   const timer = useTimer(unmodSeconds);
   const { setDuration } = timer;
@@ -28,7 +28,9 @@ export default function UnmodPage() {
 
   return (
     <div className="card" style={{ maxWidth: 1000, margin: '0 auto' }}>
-      <h2 style={{ marginTop: 0, textAlign: 'center' }}>{t.unmodCaucus}</h2>
+      <h2 style={{ marginTop: 0, textAlign: 'center' }}>
+        {unmod?.kind === 'custom' && unmod.topic ? unmod.topic : t.unmodCaucus}
+      </h2>
 
       <Timer timer={timer} size={5} />
 

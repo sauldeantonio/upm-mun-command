@@ -31,3 +31,13 @@ export type Motion = {
   topic?: string;       // solo mod y custom
   speakerSec?: number;  // solo mod: tiempo por orador
 };
+
+export type VoteType = 'procedural' | 'substantive';
+export type MajorityKind = 'simple' | 'qualified';
+export type VoteChoice = 'for' | 'against' | 'abstain' | 'pass';
+
+export type VoteConfig = { type: VoteType; majority: MajorityKind };
+export type VoteState = VoteConfig & {
+  votes: Record<string, VoteChoice>;
+  rights: string[]; // delegaciones con derechos pendientes de hablar, en orden
+};

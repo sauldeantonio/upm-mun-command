@@ -12,6 +12,7 @@ import MotionsPage from './pages/MotionsPage';
 import ModPage from './pages/ModPage';
 import UnmodPage from './pages/UnmodPage';
 import SinglePage from './pages/SinglePage';
+import VotePage from './pages/VotePage';
 
 
 const tabIds: View[] = ['speakers', 'motions', 'mod', 'unmod', 'single', 'vote'];
@@ -113,9 +114,9 @@ function CommitteeScreen({ committeeId }: { committeeId: string }) {
         <div style={{ display: view === 'single' ? 'block' : 'none' }}>
           <SinglePage committee={committee} />
         </div> 
-
-        {/* Pantallas aún no hechas */}
-        {!['speakers', 'motions', 'mod', 'unmod', 'single'].includes(view) && <h2>{t[view]}</h2>}
+        <div style={{ display: view === 'vote' ? 'block' : 'none' }}>
+          <VotePage committee={committee} active={view === 'vote'}/>
+        </div>
       </main>
       <nav
         style={{

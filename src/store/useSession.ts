@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Attendance, Motion, View } from '../types';
+import type { Attendance, Motion, View, VoteChoice, VoteConfig, VoteState } from '../types';
 
 type SessionState = {
   committeeId: string | null;
@@ -30,6 +30,10 @@ type SessionState = {
   //Single speaker
   singleSeconds: number;
   singleSpeaker: string | null;
+
+  //votos
+  vote: VoteState | null; // null = no hay votación configurada
+  rightsSeconds: number; // tiempo por orador de los derechos
 
   selectCommittee: (id: string) => void;
   leaveCommittee: () => void;
@@ -63,6 +67,12 @@ type SessionState = {
 
   setSingleSeconds: (seconds: number) => void;
   setSingleSpeaker: (countryId: string | null) => void;
+
+  startVote: (config: VoteConfig) => void;
+  resetVote: () => void;
+  castVote: (countryId: string, choice: VoteChoice, withRights?: boolean) => void;
+  nextRightsSpeaker: () => void;
+  setRightsSeconds: (seconds: number) => void;
 };
 
 const emptySpeakers = { speakerSeconds: 60, currentSpeaker: null, queue: [] };
@@ -76,6 +86,7 @@ const emptyMod = {
 };
 const emptyUnmod = { unmodSeconds: 600 };
 const emptySingle = { singleSeconds: 60, singleSpeaker: null };
+const emptyVote = { vote: null, rightsSeconds: 60 };
 
 export const useSession = create<SessionState>()(
   persist(
@@ -89,6 +100,7 @@ export const useSession = create<SessionState>()(
       ...emptyMod,
       ...emptyUnmod,
       ...emptySingle,
+      ...emptyVote,
 
       selectCommittee: (id) =>
         set({
@@ -101,6 +113,7 @@ export const useSession = create<SessionState>()(
           ...emptyMod,
           ...emptyUnmod,
           ...emptySingle,
+          ...emptyVote,
         }),
       leaveCommittee: () =>
         set({
@@ -113,6 +126,7 @@ export const useSession = create<SessionState>()(
           ...emptyMod,
           ...emptyUnmod,
           ...emptySingle,
+          ...emptyVote
         }),
       setTopic: (topic) => set({ topic }),
       setAttendance: (countryId, value) =>
@@ -195,6 +209,21 @@ export const useSession = create<SessionState>()(
       setSingleSeconds: (seconds) => set({ singleSeconds: seconds }),
       setSingleSpeaker: (countryId) => set({ singleSpeaker: countryId }),
 
+      // Configurar (o reconfigurar) siempre deja la votación en blanco
+      startVote: (config) => set({ vote: { ...config, votes: {}, rights: [] } }),
+      castVote: (countryId, choice, withRights = false) =>
+        set((s) => {
+          if (!s.vote) return {};
+          const rights =
+            withRights && !s.vote.rights.includes(countryId)
+              ? [...s.vote.rights, countryId]
+              : s.vote.rights;
+          return { vote: { ...s.vote, votes: { ...s.vote.votes, [countryId]: choice }, rights } };
+        }),
+
+      // Reiniciar: borra los votos pero mantiene la configuración
+      resetVote: () => set((s) => (s.vote ? { vote: { ...s.vote, votes: {}, rights: [] } } : {})),
+
       addModSpeaker: (countryId) =>
         set((s) => {
           if (s.modCurrent === countryId || s.modQueue.includes(countryId)) return {};
@@ -225,8 +254,12 @@ export const useSession = create<SessionState>()(
           q.splice(to, 0, item);
           return { modQueue: q };
         }),
-        
+      nextRightsSpeaker: () =>
+        set((s) => (s.vote ? { vote: { ...s.vote, rights: s.vote.rights.slice(1) } } : {})),
+
+      setRightsSeconds: (seconds) => set({ rightsSeconds: seconds })        
     }),
+    
     
     { name: 'upm-mun-session' }
   )

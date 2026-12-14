@@ -78,7 +78,40 @@ const es = {
   duration: 'Duración',
 
   //Moderado
-  extendTime:'Extender tiempo'
+  extendTime:'Extender tiempo',
+
+  //Votos
+  voteTypeLabel: 'Tipo de votación',
+  procedural: 'Procedimental',
+  substantive: 'Sustancial',
+  requiredMajority: 'Requiere mayoría',
+  simpleMajority: 'Mayoría simple',
+  qualifiedMajority: 'Mayoría cualificada',
+  configureVote: 'Configurar votación',
+  resetVote: 'Reiniciar votación',
+  submit: 'Enviar',
+  board: 'Tablero',
+  inFavor: 'A favor',
+  against: 'En contra',
+  abstention: 'Abstención',
+  majorityLabel: 'Mayoría',
+  proceduralVote: 'Voto de procedimiento',
+  substantiveVote: 'Voto sustancial',
+  passing: 'Votación satisfactoria',
+  failing: 'No pasa',
+  hideResults: 'Ocultar resultados',
+  showResults: 'Mostrar resultados',
+  passed: 'Aprobado',
+  failed: 'No pasa',
+  congrats: '¡Felicidades!',
+  sorry: '¡Lo sentimos!',
+  noVote: 'No hay ninguna votación en curso',
+  voteFinished: 'Votación finalizada',
+  passTurn: 'Pasar',
+  secondRound: 'Segunda ronda: delegaciones que pasaron',
+  withRights: 'Con derechos',
+  rightsSpeakers: 'Oradores con derechos',
+  noRightsSpeakers: 'Nadie ha pedido derechos',
   };
 
 // Tipar "en" con typeof es obliga a que tenga EXACTAMENTE las mismas claves
@@ -153,7 +186,39 @@ const en: typeof es = {
   duration: 'Duration',
 
   
-  extendTime:'Extend time'
+  extendTime:'Extend time',
+
+  voteTypeLabel: 'Voting type',
+  procedural: 'Procedural',
+  substantive: 'Substantive',
+  requiredMajority: 'Required majority',
+  simpleMajority: 'Simple majority',
+  qualifiedMajority: 'Qualified majority',
+  configureVote: 'Configure vote',
+  resetVote: 'Reset vote',
+  submit: 'Submit',
+  board: 'Board',
+  inFavor: 'In favor',
+  against: 'Against',
+  abstention: 'Abstention',
+  majorityLabel: 'Majority',
+  proceduralVote: 'Procedural vote',
+  substantiveVote: 'Substantive vote',
+  passing: 'Motion passes',
+  failing: 'Does not pass',
+  hideResults: 'Hide results',
+  showResults: 'Show results',
+  passed: 'Passed',
+  failed: 'Failed',
+  congrats: 'Congratulations!',
+  sorry: 'Sorry :(',
+  noVote: 'No vote in progress',
+  voteFinished: 'Voting finished',
+  passTurn: 'Pass',
+  secondRound: 'Second round: delegations that passed',
+  withRights: 'With rights',
+  rightsSpeakers: 'Speakers with rights',
+  noRightsSpeakers: 'Nobody has asked for rights',
 };
 
 export const ui: Record<Lang, typeof es> = { es, en };

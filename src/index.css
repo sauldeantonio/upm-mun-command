@@ -176,3 +176,22 @@ button {
   color: var(--accent);
   border-bottom-color: var(--accent);
 }
+.two-col-rev {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 800px) {
+  .two-col-rev { grid-template-columns: 1fr; }
+}
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.radio input { accent-color: var(--accent); width: 18px; height: 18px; }

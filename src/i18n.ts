@@ -17,7 +17,7 @@ const es = {
   vote: 'Votar',
 
   // Temporizador
-  start: 'Iniciar',
+  start: 'Reproducir',
   pause: 'Pausar',
   reset: 'Reiniciar',
 
@@ -129,7 +129,7 @@ const en: typeof es = {
   single: 'Single speaker',
   vote: 'Vote',
 
-  start: 'Start',
+  start: 'Play',
   pause: 'Pause',
   reset: 'Reset',
 

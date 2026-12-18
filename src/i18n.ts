@@ -31,6 +31,8 @@ const es = {
   attendingLabel: 'Delegaciones presentes',
   qualifiedLabel: 'Mayoría cualificada (2/3)',
   simpleLabel: 'Mayoría simple',
+  markAllPresent: 'Todos presentes',
+  markAllAbsent: 'Todos ausentes',
 
   //Lista de oradores
   currentSpeaker: 'Orador actual',
@@ -137,6 +139,8 @@ const en: typeof es = {
   presentAndVoting: 'Present and voting',
   present: 'Present',
   absent: 'Absent',
+  markAllPresent: 'All present',
+  markAllAbsent: 'All absent',
 
   attendingLabel: 'Delegations present',
   qualifiedLabel: 'Qualified majority (2/3)',

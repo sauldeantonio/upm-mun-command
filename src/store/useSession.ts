@@ -39,6 +39,7 @@ type SessionState = {
   leaveCommittee: () => void;
   setTopic: (topic: string) => void;
   setAttendance: (countryId: string, value: Attendance) => void;
+  setAllAttendance: (countryIds: string[], value: Attendance) => void;
   setView: (view: View) => void;
 
   setSpeakerSeconds: (seconds: number) => void;
@@ -131,6 +132,13 @@ export const useSession = create<SessionState>()(
       setTopic: (topic) => set({ topic }),
       setAttendance: (countryId, value) =>
         set((s) => ({ attendance: { ...s.attendance, [countryId]: value } })),
+      setAllAttendance: (countryIds, value) =>
+        set((s) => ({
+          attendance: {
+            ...s.attendance,
+            ...Object.fromEntries(countryIds.map((id) => [id, value])),
+          },
+        })),
       setView: (view) => set({ view }),
 
       // ---- Lista de oradores ----

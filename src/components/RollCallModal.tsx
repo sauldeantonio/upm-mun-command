@@ -13,7 +13,7 @@ export default function RollCallModal({
   committee: Committee;
   onClose: () => void;
 }) {
-  const { attendance, setAttendance } = useSession();
+  const { attendance, setAttendance, setAllAttendance } = useSession();
   const { t, lang, countryName } = useT();
 
   const label: Record<Attendance, string> = {
@@ -44,6 +44,22 @@ export default function RollCallModal({
         </div>
       }
     >
+      <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+        <button
+          className="btn btn-outline"
+          style={{ flex: 1 }}
+          onClick={() => setAllAttendance(sorted.map((c) => c.id), 'P')}
+        >
+          {t.markAllPresent}
+        </button>
+        <button
+          className="btn btn-outline"
+          style={{ flex: 1 }}
+          onClick={() => setAllAttendance(sorted.map((c) => c.id), 'A')}
+        >
+          {t.markAllAbsent}
+        </button>
+      </div>
       {sorted.map((c) => (
         <div
           key={c.id}

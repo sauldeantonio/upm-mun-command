@@ -279,27 +279,47 @@ button {
 }
 
 /* ---- Panel desplegable de la cabecera ---- */
-.header-panel {
-  display: grid;
-  grid-template-rows: 0fr;
+/* ---- Panel flotante de la cabecera ---- */
+.header-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
   visibility: hidden;
-  transition: grid-template-rows 0.3s ease, visibility 0s 0.3s;
+  transition: opacity 0.3s, visibility 0s 0.3s;
+  z-index: 40;
+}
+.header-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s, visibility 0s;
+}
+
+.header-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #FAFAFA;
+  border-bottom: 3px solid var(--accent);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+  perspective: 700px;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.25s, transform 0.25s, visibility 0s 0.25s;
 }
 .header-panel.open {
-  grid-template-rows: 1fr;
   visibility: visible;
-  transition: grid-template-rows 0.3s ease, visibility 0s;
-}
-.header-panel > div {
-  min-height: 0;
-  overflow: hidden;
-  perspective: 700px;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.25s, transform 0.25s, visibility 0s;
 }
 .header-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  padding: 4px 16px 16px;
+  padding: 16px;
 }
 .sign {
   padding: 14px;

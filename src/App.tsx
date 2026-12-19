@@ -73,6 +73,7 @@ function CommitteeScreen({ committeeId }: { committeeId: string }) {
         '--accent': committee.color,
       } as CSSProperties}
     >
+      <div className={`header-backdrop ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(false)} />
       <header
         style={{
           background: '#FAFAFA',
@@ -81,7 +82,8 @@ function CommitteeScreen({ committeeId }: { committeeId: string }) {
           position: 'sticky',
           top: 0,
           zIndex: 50,
-        }}
+          '--accent': committee.color,
+        } as CSSProperties}
       >
         <div style={{ padding: 16, display: 'flex', justifyContent: 'space-between', gap: 16 }}>
           {/* Izquierda: nombre arriba; tema y flecha abajo (a la altura de las cifras) */}
@@ -103,19 +105,17 @@ function CommitteeScreen({ committeeId }: { committeeId: string }) {
           </div>
 
           {/* Derecha: cambiar comité y círculos de quórum */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
-            <button className="btn btn-header" onClick={leaveCommittee}>{t.changeCommittee}</button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <QuorumBadges committee={committee} />
+            <button className="btn btn-header" onClick={leaveCommittee}>{t.changeCommittee}</button>
           </div>
         </div>
 
         {/* Panel: se expande y los botones se levantan */}
         <div className={`header-panel ${menuOpen ? 'open' : ''}`}>
-          <div>
-            <div className="header-actions">
-              <button className="btn btn-header sign" onClick={() => openModal('agenda')}>{t.setAgenda}</button>
-              <button className="btn btn-header sign" onClick={() => openModal('rollcall')}>{t.rollCall}</button>
-            </div>
+          <div className="header-actions">
+            <button className="btn btn-header sign" onClick={() => openModal('agenda')}>{t.setAgenda}</button>
+            <button className="btn btn-header sign" onClick={() => openModal('rollcall')}>{t.rollCall}</button>
           </div>
         </div>
       </header>

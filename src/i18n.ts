@@ -78,6 +78,7 @@ const es = {
   tabUnmod: 'Unmod',
   tabCustom: 'Personalizar',
   duration: 'Duración',
+  clickToContinue: 'Haz clic para continuar',
 
   //Moderado
   extendTime:'Extender tiempo',
@@ -188,7 +189,7 @@ const en: typeof es = {
   tabUnmod: 'Unmod',
   tabCustom: 'Custom',
   duration: 'Duration',
-
+  clickToContinue: 'Click to continue',
   
   extendTime:'Extend time',
 

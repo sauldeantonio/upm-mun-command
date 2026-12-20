@@ -331,3 +331,263 @@ button {
 }
 .sign:nth-child(2) { transition-delay: 0.18s; }
 .header-panel.open .sign { transform: rotateX(0); opacity: 1; }
+
+
+/* ---- Animación de orador: bandera con aura del color del comité ---- */
+.spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  pointer-events: none; /* no bloquea los clics del chair */
+  background: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--accent) 35%, rgba(0, 0, 0, 0.55)),
+    rgba(0, 0, 0, 0.7)
+  );
+  animation: spot-bg 2.4s ease both;
+}
+@keyframes spot-bg {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.spotlight-card {
+  display: grid;
+  justify-items: center;
+  gap: 32px;
+  animation: spot-pop 2.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes spot-pop {
+  0%   { transform: scale(0.55); opacity: 0; }
+  16%  { transform: scale(1);    opacity: 1; }
+  84%  { transform: scale(1);    opacity: 1; }
+  100% { transform: scale(1.06); opacity: 0; }
+}
+
+.spotlight-flag {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  line-height: 0;
+  animation: aura-pulse 1.1s ease-in-out infinite alternate;
+}
+/* Se aclara el color del comité para que el aura se vea también con colores oscuros */
+@keyframes aura-pulse {
+  from {
+    box-shadow: 0 0 0 6px white,
+      0 0 30px 8px color-mix(in srgb, var(--accent) 70%, white),
+      0 0 70px 20px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 6px white,
+      0 0 50px 16px color-mix(in srgb, var(--accent) 70%, white),
+      0 0 120px 44px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+}
+
+/* Anillos que se expanden desde la bandera */
+.aura {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--accent) 70%, white);
+  opacity: 0;
+  animation: aura-ring 1.6s ease-out infinite;
+}
+.aura-2 { animation-delay: 0.55s; }
+@keyframes aura-ring {
+  0%   { transform: scale(1);   opacity: 0.85; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+.spotlight-name {
+  color: white;
+  font-size: 2.8rem;
+  text-align: center;
+  padding: 0 24px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+  animation: spot-name 0.6s 0.25s ease-out both;
+}
+@keyframes spot-name {
+  from { opacity: 0; transform: translateY(18px); letter-spacing: 0.14em; }
+  to   { opacity: 1; transform: none; letter-spacing: normal; }
+}
+
+/* Para quien tiene las animaciones reducidas en su sistema: solo aparece y desaparece */
+@media (prefers-reduced-motion: reduce) {
+  .aura { display: none; }
+  .spotlight-flag { animation: none; box-shadow: 0 0 0 6px white, 0 0 40px 12px var(--accent); }
+  .spotlight-card { animation: spot-fade 2.4s both; }
+  .spotlight-name { animation: none; }
+}
+@keyframes spot-fade {
+  0%, 100% { opacity: 0; }
+  15%, 85% { opacity: 1; }
+}
+
+/* ---- Animación al añadir una moción: valla de parking + papel ---- */
+.motion-announce {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  animation: ma-bg-in 0.3s ease both;
+}
+.motion-announce.leaving {
+  pointer-events: none;
+  animation: ma-bg-out 0.5s ease both;
+}
+@keyframes ma-bg-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ma-bg-out { from { opacity: 1; } to { opacity: 0; } }
+
+.motion-scene {
+  position: relative;
+  width: min(640px, 92vw);
+  height: 340px;
+}
+
+/* La valla gira sobre el pivote (centro del poste, a la izquierda) */
+.barrier {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  transform-origin: 32px 50%;
+  animation: barrier-in 1.4s both;
+}
+@keyframes barrier-in {
+  0%   { transform: rotate(-88deg); opacity: 0; }
+  8%   { opacity: 1; }
+  55%  { transform: rotate(7deg); }   /* baja y se pasa un poco */
+  80%  { transform: rotate(-3deg); }  /* rebota */
+  100% { transform: rotate(0deg); opacity: 1; }
+}
+.motion-announce.leaving .barrier {
+  animation: barrier-out 0.5s ease-in both; /* se levanta */
+}
+@keyframes barrier-out {
+  from { transform: rotate(0deg); opacity: 1; }
+  to   { transform: rotate(-88deg); opacity: 0; }
+}
+
+.barrier-post {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 6px solid white;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  z-index: 2;
+}
+.barrier-arm {
+  position: relative;
+  flex: 1;
+  margin-left: -20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 34px 24px 20px 40px;
+  background: white;
+  border: 3px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.barrier-arm::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 16px, white 16px 32px);
+}
+.barrier-small {
+  color: #777;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.barrier-name {
+  font-size: 1.7rem;
+  line-height: 1.15;
+  color: #222;
+}
+
+/* El papel sale por delante, un poco ladeado */
+.paper {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 78%;
+  margin-left: -39%;
+  padding: 20px 26px 22px;
+  background: #fffef8;
+  border: 1px solid #e6e2d0;
+  border-radius: 4px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+  transform: rotate(-2deg);
+  display: grid;
+  gap: 10px;
+  z-index: 3;
+  animation: paper-in 1.4s both;
+}
+@keyframes paper-in {
+  0%, 40% { transform: translateY(150%) rotate(-8deg); opacity: 0; }
+  80%     { transform: translateY(-8px) rotate(-1deg); opacity: 1; }
+  100%    { transform: translateY(0) rotate(-2deg); opacity: 1; }
+}
+.motion-announce.leaving .paper {
+  animation: paper-out 0.4s ease-in both;
+}
+@keyframes paper-out {
+  from { transform: translateY(0) rotate(-2deg); opacity: 1; }
+  to   { transform: translateY(40px) rotate(-2deg); opacity: 0; }
+}
+.paper-kind {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--accent);
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e6e2d0;
+}
+.paper-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #333;
+}
+.paper-row span { color: #777; }
+.paper-row strong { text-align: right; }
+
+/* Aviso de cierre, discreto, que aparece cuando ya se ha leído todo */
+.motion-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  animation: hint-in 0.6s 1.6s ease both;
+}
+@keyframes hint-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .barrier, .paper { animation: ma-bg-in 0.3s both; }
+  .motion-announce.leaving .barrier,
+  .motion-announce.leaving .paper { animation: ma-bg-out 0.3s both; }
+}

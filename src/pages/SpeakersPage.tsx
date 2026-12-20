@@ -11,6 +11,8 @@ import YieldModal from '../components/YieldModal';
 import Flag from '../components/Flag';
 import type { Committee } from '../types';
 import SortableQueue from '../components/SortableQueue';
+import SpeakerSpotlight from '../components/SpeakerSpotlight';
+import type { TimerApi } from '../hooks/useTimer';
 
 // Quita tildes y mayúsculas para que "belgica" encuentre "Bélgica"
 const norm = (s: string) =>
@@ -33,21 +35,34 @@ export default function SpeakersPage({ committee }: { committee: Committee }) {
   const candidates = present.filter((c) => norm(countryName(c.id)).includes(norm(query)));
 
   const flagOf = (id: string) => countries[id]?.flag ?? id;
+  const [spotKey, setSpotKey] = useState(0);
 
   const handleNext = () => {
     const wasRunning = timer.isRunning;
+    const hasNext = queue.length > 0;
     nextSpeaker();
     if (wasRunning) timer.restart(); // sigue corriendo con el tiempo completo
     else timer.reset();              // si estaba parado, queda listo pero parado
+    // Si el contador ya corría, el siguiente orador empieza a hablar ya
+    if (wasRunning && hasNext) setSpotKey((k) => k + 1);
   };
+  const controlsTimer: TimerApi = {
+  ...timer,
+  toggle: () => {
+    const firstPlay = !timer.isRunning && timer.remainingMs === timer.durationMs;
+    if (firstPlay && currentSpeaker) setSpotKey((k) => k + 1);
+    timer.toggle();
+  },
+};
 
   return (
     <div className="two-col">
+      <SpeakerSpotlight countryId={currentSpeaker} playKey={spotKey} />
       {/* Columna izquierda: temporizador y lista */}
       <section className="card">
         <Timer timer={timer} />
         <TimerControls
-          timer={timer}
+          timer={controlsTimer}
           onSettings={() => setModal('settings')}
           extra={{ icon: '⇄', label: t.yieldTime, onClick: () => setModal('yield'), disabled: !currentSpeaker }}
         />

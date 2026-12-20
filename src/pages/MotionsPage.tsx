@@ -5,6 +5,7 @@ import { sortMotions } from '../lib/motions';
 import MotionInfo from '../components/MotionInfo';
 import AddMotionModal from '../components/AddMotionModal';
 import type { Committee } from '../types';
+import MotionAnnounce from '../components/MotionAnnounce';
 
 export default function MotionsPage({ committee }: { committee: Committee }) {
   const { motions, activeMotion, removeMotion, approveMotion, clearMotions } = useSession();
@@ -16,6 +17,7 @@ export default function MotionsPage({ committee }: { committee: Committee }) {
 
   return (
     <div style={{ display: 'grid', gap: 24 }}>
+      <MotionAnnounce motions={motions} />
       {activeMotion && (
         <section className="card" style={{ borderLeft: '6px solid var(--accent)' }}>
           <h3 style={{ marginTop: 0 }}>{t.activeMotion}</h3>

@@ -13,8 +13,10 @@ export default function Timer({ timer, size = 3.5 }: { timer: TimerApi; size?: n
     <div className="timer-box">
       <div
         style={{
-          fontSize: `${size}rem`,
+          fontSize: `${size * 1.15}rem`,
+          lineHeight: 1,
           fontVariantNumeric: 'tabular-nums',
+          fontWeight: 500,
           color: remainingMs === 0 ? '#c0392b' : 'inherit',
         }}
       >

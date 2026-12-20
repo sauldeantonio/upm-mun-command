@@ -1,7 +1,18 @@
+:root {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
+}
+
+input, select, textarea { font-family: inherit; }
+
+h1, h2, h3, .display {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
 /* Las plantillas de Vite traen estilos de botón y body propios que estorban */
 body {
   margin: 0;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
   color: #222;
 }
 
@@ -20,11 +31,9 @@ button {
   transition: transform 0.1s, box-shadow 0.15s, background 0.15s, color 0.15s;
 }
 .btn:hover {
-  transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 .btn:active {
-  transform: translateY(0);
   box-shadow: none;
 }
 .btn:focus-visible {
@@ -195,3 +204,130 @@ button {
   cursor: pointer;
 }
 .radio input { accent-color: var(--accent); width: 18px; height: 18px; }
+.btn-header {
+  background: white;
+  color: #222;
+  border-color: #d4d4d8;
+}
+.btn-header:hover { background: #f0f0f2; }
+
+.btn-header-text {
+  background: none;
+  color: #222;
+  padding: 6px 10px;
+}
+.btn-header-text:hover { background: #ececef; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+/* ---- Botones del temporizador: el icono se cambia por texto al pasar el ratón ---- */
+.btn-swap {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  padding: 8px 10px;
+}
+.btn-swap > span {
+  grid-area: 1 / 1;
+  transition: opacity 0.15s, transform 0.15s;
+  text-align: center;
+}
+.btn-swap .swap-icon { font-size: 1.8rem; line-height: 1; }
+.btn-swap .swap-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.15;
+  opacity: 0;
+  transform: translateY(5px);
+}
+.btn-swap:hover:not(:disabled),
+.btn-swap:focus-visible { box-shadow: none; }
+.btn-swap:hover:not(:disabled) .swap-icon,
+.btn-swap:focus-visible .swap-icon { opacity: 0; transform: translateY(-5px); }
+.btn-swap:hover:not(:disabled) .swap-label,
+.btn-swap:focus-visible .swap-label { opacity: 1; transform: none; }
+
+/* ---- Barra inferior ---- */
+.nav-tab {
+  position: relative;
+  overflow: hidden;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  color: #555;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-tab:hover {
+  background: color-mix(in srgb, var(--accent) 12%, white);
+  color: color-mix(in srgb, var(--accent) 70%, black);
+}
+.nav-tab.active { color: var(--accent); font-weight: 700; }
+.nav-tab.active:hover { color: color-mix(in srgb, var(--accent) 70%, black); }
+
+.ripple {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  transform: scale(0);
+  pointer-events: none;
+  animation: ripple 0.6s ease-out forwards;
+}
+@keyframes ripple {
+  to { transform: scale(14); opacity: 0; }
+}
+
+/* ---- Panel desplegable de la cabecera ---- */
+/* ---- Panel flotante de la cabecera ---- */
+.header-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0s 0.3s;
+  z-index: 40;
+}
+.header-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s, visibility 0s;
+}
+
+.header-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #FAFAFA;
+  border-bottom: 3px solid var(--accent);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+  perspective: 700px;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.25s, transform 0.25s, visibility 0s 0.25s;
+}
+.header-panel.open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.25s, transform 0.25s, visibility 0s;
+}
+.header-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px;
+}
+.sign {
+  padding: 14px;
+  font-size: 1.05rem;
+  transform-origin: bottom center;
+  transform: rotateX(90deg); /* tumbado */
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.15) 0.1s, opacity 0.2s 0.1s;
+}
+.sign:nth-child(2) { transition-delay: 0.18s; }
+.header-panel.open .sign { transform: rotateX(0); opacity: 1; }

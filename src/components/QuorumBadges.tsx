@@ -12,8 +12,9 @@ function Badge({ value, fraction, title }: { value: number; fraction: number; ti
         gap: 8,
         background: 'white',
         color: '#222',
+        border: '1px solid #878788',
         borderRadius: 999,
-        padding: '4px 16px 4px 4px',
+        padding: '4px 32px 4px 4px',
       }}
     >
       <div
@@ -21,7 +22,7 @@ function Badge({ value, fraction, title }: { value: number; fraction: number; ti
           width: 30,
           height: 30,
           borderRadius: '50%',
-          border: '1px solid var(--accent)',
+          border: '1px solid #e0e0e4',
           boxSizing: 'border-box',
           background: `conic-gradient(var(--accent) ${fraction * 360}deg, white 0)`,
         }}

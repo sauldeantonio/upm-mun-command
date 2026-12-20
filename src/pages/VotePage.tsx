@@ -12,6 +12,8 @@ import TimerControls from '../components/TimerControls';
 import TimeSettingsModal from '../components/TimeSettingsModal';
 import VoteConfigModal from '../components/VoteConfigModal';
 import type { Committee, VoteChoice } from '../types';
+import SpeakerSpotlight from '../components/SpeakerSpotlight';
+import type { TimerApi } from '../hooks/useTimer';
 
 const icon: Record<VoteChoice, string> = { for: '👍', against: '👎', abstain: '✋', pass: '⏭' };
 
@@ -68,6 +70,7 @@ export default function VotePage({ committee, active }: { committee: Committee; 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hidden, setHidden] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [spotKey, setSpotKey] = useState(0);
 
   // Al abrir la pestaña sin votación configurada, se abre la configuración
   useEffect(() => {
@@ -175,9 +178,22 @@ export default function VotePage({ committee, active }: { committee: Committee; 
   // Siguiente orador con derechos: si el contador corría, el siguiente empieza ya
   const handleNextRights = () => {
     const wasRunning = timer.isRunning;
+    const hasNext = rights.length > 1;
     nextRightsSpeaker();
-    if (wasRunning && rights.length > 1) timer.restart();
+    if (wasRunning && hasNext) timer.restart();
     else timer.reset();
+    // Si el contador corría, el siguiente orador empieza a hablar ya
+    if (wasRunning && hasNext) setSpotKey((k) => k + 1);
+  };
+
+  // Primer play de una intervención: contador parado y con el tiempo completo
+  const controlsTimer: TimerApi = {
+    ...timer,
+    toggle: () => {
+      const firstPlay = !timer.isRunning && timer.remainingMs === timer.durationMs;
+      if (firstPlay && rights[0]) setSpotKey((k) => k + 1);
+      timer.toggle();
+    },
   };
 
   const pct = (x: number) => (n ? `${(x / n) * 100}%` : '0%');
@@ -187,6 +203,7 @@ export default function VotePage({ committee, active }: { committee: Committee; 
 
   return (
     <div className="two-col-rev">
+      {substantive && <SpeakerSpotlight countryId={rights[0] ?? null} playKey={spotKey} />}
       {/* Izquierda: tablero */}
       <section className="card">
         <h2 style={{ marginTop: 0 }}>{t.board}</h2>
@@ -333,7 +350,7 @@ export default function VotePage({ committee, active }: { committee: Committee; 
             <h2 style={{ marginTop: 0 }}>{t.rightsSpeakers}</h2>
 
             <Timer timer={timer} size={3} />
-            <TimerControls timer={timer} onSettings={() => setRightsSettingsOpen(true)} />
+            <TimerControls timer={controlsTimer} onSettings={() => setRightsSettingsOpen(true)} />
 
             <div className="row-between">
               <h3 style={{ margin: 0 }}>{t.currentSpeaker}</h3>

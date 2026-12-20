@@ -12,6 +12,7 @@ import ModSettingsModal from '../components/ModSettingsModal';
 import SortableQueue from '../components/SortableQueue';
 import Flag from '../components/Flag';
 import type { Committee } from '../types';
+import SpeakerSpotlight from '../components/SpeakerSpotlight';
 
 const norm = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -36,6 +37,7 @@ export default function ModPage({ committee }: { committee: Committee }) {
 
   const [modal, setModal] = useState<'settings' | 'extend' | null>(null);
   const [query, setQuery] = useState('');
+  const [spotKey, setSpotKey] = useState(0);
 
   // Cuando se aprueba una moción moderada nueva, los contadores se cargan con sus datos
   useEffect(() => {
@@ -59,6 +61,9 @@ export default function ModPage({ committee }: { committee: Committee }) {
       total.pause();
       if (speaker.isRunning) speaker.pause();
     } else if (total.remainingMs > 0) {
+      // Primer play de una intervención: el contador del orador está completo
+      const firstPlay = speaker.remainingMs === speaker.durationMs;
+      if (firstPlay && modCurrent) setSpotKey((k) => k + 1);
       total.start();
       speaker.start();
     }
@@ -74,9 +79,12 @@ export default function ModPage({ committee }: { committee: Committee }) {
 
   const handleNext = () => {
     const keepRunning = total.isRunning;
+    const hasNext = modQueue.length > 0;
     nextModSpeaker();
     if (keepRunning) speaker.restart();
     else speaker.reset();
+    // Si el caucus corría, el siguiente orador empieza a hablar ya
+    if (keepRunning && hasNext) setSpotKey((k) => k + 1);
   };
 
   // Guardar ajustes: solo se tocan los contadores cuyo valor ha cambiado,
@@ -93,6 +101,7 @@ export default function ModPage({ committee }: { committee: Committee }) {
 
   return (
     <div className="two-col">
+      <SpeakerSpotlight countryId={modCurrent} playKey={spotKey} />
       <section className="card">
         <h2 style={{ marginTop: 0 }}>{modTopic || t.topicLabel}</h2>
 

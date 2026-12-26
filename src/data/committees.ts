@@ -1,6 +1,6 @@
 import type { Committee } from '../types';
 
-const n = (en: string, es: string) => ({ en, es });
+const n = (en: string, es?: string) => ({ en, es });
 
 export const committees: Committee[] = [
    {
@@ -13,9 +13,31 @@ export const committees: Committee[] = [
             'Safeguarding the Nuclear Frontier: The line Between Peaceful Nuclear Development'+
             ' and Military Capability.'],
     delegations: [
-      'us', 'ir', 'ru', 'cn', 'il', 'fr', 'gb', 'qa', 'in', 'pk',
-      'ae', 'jp', 'za', 'de', 'kr', 'sa', 'ca', 'tr', 'om', 'kw',
+      'us', 'ir', 'ru', 'cn', 'il', 'fr', 'gb', 'qa', 'in', 'pk', 'ae', 'jp', 'za',
+      'de', 'kr', 'sa', 'ca', 'tr', 'om', 'kw', 'eg', 'ua', 'au', 'es', 'na',
     ],
+    names: {
+      ir: n('Islamic Republic of Iran'),
+      ru: n('Russian Federation'),
+      cn: n("People's Republic of China"),
+      il: n('State of Israel'),
+      fr: n('French Republic'),
+      gb: n('United Kingdom of Great Britain and Northern Ireland'),
+      qa: n('State of Qatar'),
+      in: n('Republic of India'),
+      pk: n('Islamic Republic of Pakistan'),
+      za: n('Republic of South Africa'),
+      de: n('Federal Republic of Germany'),
+      kr: n('Republic of Korea'),
+      sa: n('Kingdom of Saudi Arabia'),
+      tr: n('Republic of Türkiye'),
+      om: n('Sultanate of Oman'),
+      kw: n('State of Kuwait'),
+      eg: n('Arab Republic of Egypt'),
+      au: n('Commonwealth of Australia'),
+      es: n('Kingdom of Spain'),
+      na: n('Republic of Namibia'),
+    },
   },
   {
     id: 'UNWOMEN', // cámbialo por un id corto, sin espacios
@@ -67,6 +89,29 @@ export const committees: Committee[] = [
       'cn', 'in', 'us', 'sa', 'ne', 'jp', 'br', 'pk', 'ng', 'ae', 'tr', 'et', 'mx',
       'id', 'mn', 'es', 'de', 'ma', 'ke', 'ir', 'fr', 'eg', 'za', 'td', 'au',
     ],
+    names: {
+      cn: n("People's Republic of China"),
+      in: n('Republic of India'),
+      sa: n('Kingdom of Saudi Arabia'),
+      ne: n('Republic of Niger'),
+      br: n('Federative Republic of Brazil'),
+      pk: n('Islamic Republic of Pakistan'),
+      ng: n('Federal Republic of Nigeria'),
+      tr: n('Republic of Türkiye'),
+      et: n('Federal Democratic Republic of Ethiopia'),
+      mx: n('United Mexican States'),
+      id: n('Republic of Indonesia'),
+      es: n('Kingdom of Spain'),
+      de: n('Federal Republic of Germany'),
+      ma: n('Kingdom of Morocco'),
+      ke: n('Republic of Kenya'),
+      ir: n('Islamic Republic of Iran'),
+      fr: n('French Republic'),
+      eg: n('Arab Republic of Egypt'),
+      za: n('Republic of South Africa'),
+      td: n('Republic of Chad'),
+      au: n('Commonwealth of Australia'),
+    },
   },
   {
     id: 'IMO', // cámbialo por un id corto, sin espacios
@@ -82,6 +127,30 @@ export const committees: Committee[] = [
       'us', 'cn', 'ru', 'in', 'gb', 'jp', 'fr', 'kr', 'no', 'ca', 'sa', 'eg', 'tr',
       'dk', 'gr', 'es', 'id', 'pa', 'mh', 'sg', 'ng', 'au', 'ye', 'nl', 'fj',
     ],
+    names: {
+      cn: n("People's Republic of China"),
+      ru: n('Russian Federation'),
+      in: n('Republic of India'),
+      gb: n('United Kingdom of Great Britain and Northern Ireland'),
+      fr: n('French Republic'),
+      kr: n('Republic of Korea'),
+      no: n('Kingdom of Norway'),
+      sa: n('Kingdom of Saudi Arabia'),
+      eg: n('Arab Republic of Egypt'),
+      tr: n('Republic of Türkiye'),
+      dk: n('Kingdom of Denmark'),
+      gr: n('Hellenic Republic'),
+      es: n('Kingdom of Spain'),
+      id: n('Republic of Indonesia'),
+      pa: n('Republic of Panama'),
+      mh: n('Republic of the Marshall Islands'),
+      sg: n('Republic of Singapore'),
+      ng: n('Federal Republic of Nigeria'),
+      au: n('Commonwealth of Australia'),
+      ye: n('Republic of Yemen'),
+      nl: n('Kingdom of the Netherlands'),
+      fj: n('Republic of Fiji'),
+    },
   },
   {
     id: 'FAO', // cámbialo por un id corto, sin espacios

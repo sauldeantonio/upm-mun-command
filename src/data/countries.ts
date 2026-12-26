@@ -46,6 +46,7 @@ const list: Country[] = [
   c('de', 'Alemania', 'Germany'),
   c('om', 'Omán', 'Oman'),
   c('kw', 'Kuwait', 'Kuwait'),
+  c('na', 'Namibia', 'Namibia'),
 
   // UNWOMEN
   c('br', 'Brasil', 'Brazil'),

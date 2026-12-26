@@ -14,7 +14,7 @@ export type Committee = {
   color: string;
   topics: [string, string];
   delegations: string[];
-  names?: Record<string, Record<Lang, string>>; // nombres específicos del comité (opcional)
+  names?: Record<string, Partial<Record<Lang, string>>>; // nombres específicos del comité (opcional)
 };
 
 export type Attendance = 'PV' | 'P' | 'A';
@@ -41,3 +41,5 @@ export type VoteState = VoteConfig & {
   votes: Record<string, VoteChoice>;
   rights: string[]; // delegaciones con derechos pendientes de hablar, en orden
 };
+
+export const VIEWS: View[] = ['speakers', 'motions', 'mod', 'unmod', 'single', 'vote'];

@@ -6,11 +6,13 @@ import MotionInfo from '../components/MotionInfo';
 import AddMotionModal from '../components/AddMotionModal';
 import type { Committee } from '../types';
 import MotionAnnounce from '../components/MotionAnnounce';
+import { useNavigate } from 'react-router-dom';
 
 export default function MotionsPage({ committee }: { committee: Committee }) {
   const { motions, activeMotion, removeMotion, approveMotion, clearMotions } = useSession();
   const { t } = useT();
   const [adding, setAdding] = useState(false);
+  const navigate = useNavigate();
 
   // La primera es la más disruptiva; el resto, las que vienen después
   const [top, ...rest] = sortMotions(motions);
@@ -35,7 +37,13 @@ export default function MotionsPage({ committee }: { committee: Committee }) {
                 <button className="btn btn-danger" onClick={() => removeMotion(top.id)}>
                   {t.reject}
                 </button>
-                <button className="btn btn-success" onClick={() => approveMotion(top.id)}>
+                <button
+                  className="btn btn-success"
+                  onClick={() => {
+                    approveMotion(top.id);
+                    navigate(`/c/${committee.id}/${top.kind === 'mod' ? 'mod' : 'unmod'}`);
+                  }}
+                >
                   {t.approve}
                 </button>
               </div>

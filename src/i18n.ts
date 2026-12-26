@@ -4,6 +4,10 @@ import { useSession } from './store/useSession.ts';
 import type { Lang } from './types';
 
 const es = {
+  //Login
+  logout: 'Cerrar sesión',
+  logoutConfirm: '¿Cerrar sesión? Se borrarán los datos de la sesión actual (asistencia, listas y votaciones).',
+
   // Navegación
   chooseCommittee: 'Selecciona tu comité',
   changeCommittee: 'Cambiar comité',
@@ -119,6 +123,9 @@ const es = {
 
 // Tipar "en" con typeof es obliga a que tenga EXACTAMENTE las mismas claves
 const en: typeof es = {
+  logout: 'Log out',
+  logoutConfirm: 'Log out? The current session data (attendance, lists and votes) will be deleted.',
+
   chooseCommittee: 'Select your committee',
   changeCommittee: 'Change committee',
   noAgenda: 'No agenda set',

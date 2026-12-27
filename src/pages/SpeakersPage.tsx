@@ -22,7 +22,7 @@ export default function SpeakersPage({ committee }: { committee: Committee }) {
   const {
     speakerSeconds, setSpeakerSeconds,
     currentSpeaker, queue,
-    addSpeaker, nextSpeaker, removeFromQueue, reorderQueue, yieldTo
+    addSpeaker, nextSpeaker, removeFromQueue, reorderQueue, yieldTo, startSpeech,
   } = useSession();
   const { t, countryName } = useT();
   const present = getPresent(committee);
@@ -41,19 +41,24 @@ export default function SpeakersPage({ committee }: { committee: Committee }) {
     const wasRunning = timer.isRunning;
     const hasNext = queue.length > 0;
     nextSpeaker();
-    if (wasRunning) timer.restart(); // sigue corriendo con el tiempo completo
-    else timer.reset();              // si estaba parado, queda listo pero parado
-    // Si el contador ya corría, el siguiente orador empieza a hablar ya
-    if (wasRunning && hasNext) setSpotKey((k) => k + 1);
+    if (wasRunning) timer.restart();
+    else timer.reset();
+    if (wasRunning && hasNext) {
+      setSpotKey((k) => k + 1);
+      startSpeech(); // el siguiente orador empieza a hablar ya
+    }
   };
+
   const controlsTimer: TimerApi = {
-  ...timer,
-  toggle: () => {
-    const firstPlay = !timer.isRunning && timer.remainingMs === timer.durationMs;
-    if (firstPlay && currentSpeaker) setSpotKey((k) => k + 1);
-    timer.toggle();
-  },
-};
+    ...timer,
+    toggle: () => {
+      const firstPlay = !timer.isRunning && timer.remainingMs === timer.durationMs;
+      if (firstPlay && currentSpeaker) setSpotKey((k) => k + 1);
+      // Al arrancar el contador, se cuenta el turno (solo una vez por turno)
+      if (!timer.isRunning && timer.remainingMs > 0) startSpeech();
+      timer.toggle();
+    },
+  };
 
   return (
     <div className="two-col">

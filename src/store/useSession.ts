@@ -1,6 +1,8 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import type { Attendance, Motion, View, VoteChoice, VoteConfig, VoteState } from '../types';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { hybridStorage } from '../lib/cookieStorage';
+import type { Attendance, DelegationStats, Motion, View, VoteChoice, VoteConfig, VoteState, SavedCommittee } from '../types';
+
 
 type SessionState = {
   committeeId: string | null;
@@ -34,6 +36,13 @@ type SessionState = {
   //votos
   vote: VoteState | null; // null = no hay votación configurada
   rightsSeconds: number; // tiempo por orador de los derechos
+
+  //persistencia
+  stats: Record<string, DelegationStats>; // intervenciones por delegación
+  speechCounted: boolean;                 // ¿ya se contó el turno actual?
+  saved: Record<string, SavedCommittee>; // copia por comité, para retomarlo al volver a entrar
+
+  startSpeech: () => void;
 
   selectCommittee: (id: string) => void;
   leaveCommittee: () => void;
@@ -88,6 +97,17 @@ const emptyMod = {
 const emptyUnmod = { unmodSeconds: 600 };
 const emptySingle = { singleSeconds: 60, singleSpeaker: null };
 const emptyVote = { vote: null, rightsSeconds: 60 };
+const emptyStats = { stats: {} as Record<string, DelegationStats>, speechCounted: false };
+
+// Suma 1 a un contador de una delegación
+const bump = (
+  stats: Record<string, DelegationStats>,
+  id: string,
+  field: keyof DelegationStats,
+): Record<string, DelegationStats> => {
+  const prev = stats[id] ?? { speeches: 0, motions: 0 };
+  return { ...stats, [id]: { ...prev, [field]: prev[field] + 1 } };
+};
 
 export const useSession = create<SessionState>()(
   persist(
@@ -102,22 +122,38 @@ export const useSession = create<SessionState>()(
       ...emptyUnmod,
       ...emptySingle,
       ...emptyVote,
+      ...emptyStats,
+      saved: {},
 
+      // Entrar: recupera tema, pasar lista y estadísticas guardados de ese comité (si los hay)
       selectCommittee: (id) =>
-        set({
-          committeeId: id,
-          topic: null,
-          attendance: {},
-          view: 'speakers',
-          ...emptySpeakers,
-          ...emptyMotions,
-          ...emptyMod,
-          ...emptyUnmod,
-          ...emptySingle,
-          ...emptyVote,
+        set((s) => {
+          const prev = s.saved[id];
+          return {
+            committeeId: id,
+            view: 'speakers',
+            ...emptySpeakers,
+            ...emptyMotions,
+            ...emptyMod,
+            ...emptyUnmod,
+            ...emptySingle,
+            ...emptyVote,
+            ...emptyStats,
+            topic: prev?.topic ?? null,
+            attendance: prev?.attendance ?? {},
+            stats: prev?.stats ?? {},
+          };
         }),
+
+      // Salir: guarda esas tres cosas del comité actual y limpia el resto
       leaveCommittee: () =>
-        set({
+        set((s) => ({
+          saved: s.committeeId
+            ? {
+                ...s.saved,
+                [s.committeeId]: { topic: s.topic, attendance: s.attendance, stats: s.stats },
+              }
+            : s.saved,
           committeeId: null,
           topic: null,
           attendance: {},
@@ -127,8 +163,9 @@ export const useSession = create<SessionState>()(
           ...emptyMod,
           ...emptyUnmod,
           ...emptySingle,
-          ...emptyVote
-        }),
+          ...emptyVote,
+          ...emptyStats,
+        })),
       setTopic: (topic) => set({ topic }),
       setAttendance: (countryId, value) =>
         set((s) => ({ attendance: { ...s.attendance, [countryId]: value } })),
@@ -152,7 +189,11 @@ export const useSession = create<SessionState>()(
         }),
 
       nextSpeaker: () =>
-        set((s) => ({ currentSpeaker: s.queue[0] ?? null, queue: s.queue.slice(1) })),
+        set((s) => ({
+          currentSpeaker: s.queue[0] ?? null,
+          queue: s.queue.slice(1),
+          speechCounted: false, // turno nuevo, todavía sin contar
+        })),
 
       removeFromQueue: (countryId) =>
         set((s) => ({ queue: s.queue.filter((id) => id !== countryId) })),
@@ -167,6 +208,13 @@ export const useSession = create<SessionState>()(
         }),
 
       yieldTo: (countryId) => set({ currentSpeaker: countryId }),
+      // Cuenta la intervención del orador actual, una sola vez por turno
+      startSpeech: () =>
+        set((s) =>
+          !s.currentSpeaker || s.speechCounted
+            ? {}
+            : { speechCounted: true, stats: bump(s.stats, s.currentSpeaker, 'speeches') }
+        ),
       reorderQueue: (from, to) =>
       set((s) => {
         const q = [...s.queue];
@@ -180,6 +228,7 @@ export const useSession = create<SessionState>()(
       addMotion: (motion) =>
         set((s) => ({
           motions: [...s.motions, { ...motion, id: crypto.randomUUID() }],
+          stats: bump(s.stats, motion.proposer, 'motions'),
         })),
 
       removeMotion: (id) =>
@@ -269,6 +318,6 @@ export const useSession = create<SessionState>()(
     }),
     
     
-    { name: 'upm-mun-session' }
+    { name: 'upm-mun-session', storage: createJSONStorage(() => hybridStorage) }
   )
 );

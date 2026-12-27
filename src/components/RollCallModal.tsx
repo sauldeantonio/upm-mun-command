@@ -13,7 +13,7 @@ export default function RollCallModal({
   committee: Committee;
   onClose: () => void;
 }) {
-  const { attendance, setAttendance, setAllAttendance } = useSession();
+  const { attendance, setAttendance, setAllAttendance, stats } = useSession();
   const { t, lang, countryName } = useT();
 
   const label: Record<Attendance, string> = {
@@ -79,6 +79,14 @@ export default function RollCallModal({
             style={{ borderRadius: '50%', objectFit: 'cover' }}
           />
           <span style={{ flex: 1 }}>{countryName(c.id)}</span>
+          {(stats[c.id]?.speeches || stats[c.id]?.motions) ? (
+              <span
+                style={{ color: '#777', fontSize: '0.85rem', whiteSpace: 'nowrap' }}
+                title={`${t.speechesCount}: ${stats[c.id]?.speeches ?? 0} · ${t.motionsCount}: ${stats[c.id]?.motions ?? 0}`}
+              >
+                🎤 {stats[c.id]?.speeches ?? 0} · 📄 {stats[c.id]?.motions ?? 0}
+              </span>
+            ) : null}
           {options.map((o) => {
             const selected = attendance[c.id] === o;
             return (

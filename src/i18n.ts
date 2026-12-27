@@ -6,7 +6,7 @@ import type { Lang } from './types';
 const es = {
   //Login
   logout: 'Cerrar sesión',
-  logoutConfirm: '¿Cerrar sesión? Se borrarán los datos de la sesión actual (asistencia, listas y votaciones).',
+  logoutConfirm: '¿Cerrar sesión? Se conservarán el tema, el pasar lista y las estadísticas; se borrarán las listas de oradores, mociones y votaciones.',
 
   // Navegación
   chooseCommittee: 'Selecciona tu comité',
@@ -119,12 +119,16 @@ const es = {
   withRights: 'Con derechos',
   rightsSpeakers: 'Oradores con derechos',
   noRightsSpeakers: 'Nadie ha pedido derechos',
+
+  //persistencia
+  speechesCount: 'Intervenciones',
+  motionsCount: 'Mociones propuestas',
   };
 
 // Tipar "en" con typeof es obliga a que tenga EXACTAMENTE las mismas claves
 const en: typeof es = {
   logout: 'Log out',
-  logoutConfirm: 'Log out? The current session data (attendance, lists and votes) will be deleted.',
+  logoutConfirm: 'Log out? The topic, roll call and statistics will be kept; speaker lists, motions and votes will be cleared.',
 
   chooseCommittee: 'Select your committee',
   changeCommittee: 'Change committee',
@@ -231,6 +235,9 @@ const en: typeof es = {
   withRights: 'With rights',
   rightsSpeakers: 'Speakers with rights',
   noRightsSpeakers: 'Nobody has asked for rights',
+
+  speechesCount: 'Speeches',
+  motionsCount: 'Motions proposed',
 };
 
 export const ui: Record<Lang, typeof es> = { es, en };

@@ -6,6 +6,8 @@ export type Country = {
   name: Record<Lang, string>;
 };
 
+export type DelegationStats = { speeches: number; motions: number }
+
 export type Committee = {
   id: string;
   name: string;
@@ -43,3 +45,9 @@ export type VoteState = VoteConfig & {
 };
 
 export const VIEWS: View[] = ['speakers', 'motions', 'mod', 'unmod', 'single', 'vote'];
+
+export type SavedCommittee = {
+  topic: string | null;
+  attendance: Record<string, Attendance>;
+  stats: Record<string, DelegationStats>;
+};
